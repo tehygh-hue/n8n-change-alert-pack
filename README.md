@@ -55,6 +55,16 @@ The Pro Pack adds 10 more import-ready workflows (all wired to live endpoints) p
 
 *Not verified:* the workflows were not imported into a running n8n instance during build (schema + JS runtime checks only); live Apify actor runs were not re-executed from inside n8n; Slack/SMTP deliveries were not sent. Import one free workflow first and run **Execute workflow** before activating the rest.
 
+## Live on Gumroad
+
+| Product | Price | Link |
+| --- | --- | --- |
+| Free Starter Pack — 2 workflows | $0+ | https://tehygh2.gumroad.com/l/n8n-compliance-alert-starter-free |
+| Compliance & Change-Alert Automation Pack — 12 workflows | $19 | https://tehygh2.gumroad.com/l/n8n-compliance-change-alert-pack |
+| Agency License — unlimited client projects | $49 | https://tehygh2.gumroad.com/l/n8n-compliance-change-alert-pack-agency |
+
+Screenshots of the live product pages are in [`screenshots/`](screenshots/).
+
 ## License
 
 - The 2 Free Starter workflows in this repository are free to use, modify and deploy for your own business or personal use; no resale or redistribution as a standalone template pack. See [LICENSE.md](LICENSE.md).
