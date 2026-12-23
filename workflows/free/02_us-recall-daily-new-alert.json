@@ -1,0 +1,272 @@
+{
+  "name": "US Recall Alert — Daily New FDA / CPSC / NHTSA Recalls (Free Starter)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "US Recall Alert — Daily New FDA / CPSC / NHTSA Recalls (Free Starter)\n\nWHO IT'S FOR\ne-commerce, sourcing and QA teams that need a daily heads-up on new FDA / CPSC / NHTSA recalls.\n\nWHAT IT DOES\nDaily only-new US recall alert from the live us-recall-monitor Apify actor (openFDA, CPSC, NHTSA) to Slack.\n\nSETUP\n1. Import this JSON into n8n (Workflows -> Import from File).\n2. Attach credentials on the red-warning nodes: Apify API Token (Query Auth), Slack account.\n   Query Auth credential: Name=token, Value=your Apify API token.\n3. Open the Config node and replace placeholders: slackChannel, lookbackDays.\n4. Activate the workflow, then run Execute workflow once to test.\n\nREQUIREMENTS\nn8n 1.x (core n8n-nodes-base nodes only). Live endpoint: Apify actor ecru_jaguar/us-recall-monitor — POST https://api.apify.com/v2/acts/ecru_jaguar~us-recall-monitor/run-sync-get-dataset-items ($0.002/run + $0.0018/recall).\n\nLIMITATIONS\nAll five sources, 7-day lookback, onlyNew incremental mode; alerts to Slack only. Informational only — verify against the official recall notice.\nNot affiliated with n8n, Apify, the U.S. Government, FDA, CPSC, NHTSA, arXiv, NCBI, Pipedream or Workday.",
+        "height": 400,
+        "width": 820
+      },
+      "id": "59370fd0-172c-5455-a361-55cd570c93da",
+      "name": "Overview — Setup, Requirements & Limitations",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "EDIT ME - open the Config node\nFields: slackChannel, lookbackDays\nPlaceholder values are examples (channels, emails, watchlists). Replace them with yours.",
+        "height": 150,
+        "width": 360
+      },
+      "id": "01aa56bf-986d-56af-bb4c-f2ba537d500c",
+      "name": "Edit Config Here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        },
+        "options": {
+          "timezone": "Asia/Seoul"
+        }
+      },
+      "id": "4be6c49b-8adf-5a3b-bc47-7fb8d97e9113",
+      "name": "Schedule — Daily 09:00 KST",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -360,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b3a21228-2769-583c-a3a2-60ed3c4ed7a2",
+              "name": "slackChannel",
+              "value": "#recall-alerts",
+              "type": "string"
+            },
+            {
+              "id": "03b9422f-7bd4-5a52-bbec-5fb21b0aeb5b",
+              "name": "lookbackDays",
+              "value": 7,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "23c6b149-ba3b-5b35-aa3f-8185413fee71",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -140,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/ecru_jaguar~us-recall-monitor/run-sync-get-dataset-items",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ sources: ['openfda_food','openfda_drug','openfda_device','cpsc','nhtsa'], lookbackDays: $json.lookbackDays, maxItemsPerSource: 100, minSeverity: 'any', onlyNew: true }) }}"
+      },
+      "id": "dcce4a5b-ff0e-5e9d-bf07-fdb93538bdf1",
+      "name": "Apify — US Recall Monitor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        100,
+        0
+      ],
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "pack-cred-apify-query-auth",
+          "name": "Apify API Token (Query Auth)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "alwaysOutputData": true,
+      "notes": "Live endpoint: POST https://api.apify.com/v2/acts/ecru_jaguar~us-recall-monitor/run-sync-get-dataset-items. Pricing: $0.002/run + $0.0018/recall.",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.all().map(i => i.json);\nconst flat = [];\nfor (const r of raw) {\n  if (Array.isArray(r)) flat.push(...r);\n  else if (r && Array.isArray(r.items)) flat.push(...r.items);\n  else if (r) flat.push(r);\n}\n\nconst err = flat.find(x => x && x.error && !x.recall_id);\nif (err) return [{ json: { count: 0, error: String(err.error.message || err.error), text: '' } }];\nconst recalls = flat.filter(x => x && x.recall_id);\nconst rank = { high: 3, medium: 2, low: 1, unknown: 0 };\nconst sorted = recalls.slice().sort((a, b) => (rank[b.severity] || 0) - (rank[a.severity] || 0));\nconst bySource = {};\nfor (const r of recalls) {\n  const k = r.source_name || r.source || 'unknown';\n  bySource[k] = (bySource[k] || 0) + 1;\n}\nconst breakdown = Object.keys(bySource).map(k => k + ': ' + bySource[k]).join(' · ');\nconst lines = sorted.slice(0, 8).map(r =>\n  '• [' + String(r.severity || 'unknown').toUpperCase() + '] *' + (r.title || r.product_name || 'Recall') + '*\\n  ' + (r.brand || '') + ' · ' + (r.source_name || r.source) + ' · ' + (r.recall_date || 'date n/a') + '\\n  ' + String(r.hazard_reason || '').slice(0, 200) + '\\n  ' + (r.url || '')\n);\nconst text = '*US Recall Alert — new recalls (' + recalls.length + ')*\\n' + (breakdown || 'No recalls') + '\\n\\n' + (lines.join('\\n\\n') || 'No new recalls in this window.');\nreturn [{ json: { count: recalls.length, text, error: null } }];\n"
+      },
+      "id": "bf82c4a6-b1fc-5ed4-aacd-e315497ac536",
+      "name": "Format Recall Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        340,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0525b636-0a75-55c2-b447-69a2af5e9ee2",
+              "leftValue": "={{ $json.count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2d62d71d-d087-566a-b04e-0dc7ae6a52a4",
+      "name": "Any new recalls?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.slackChannel }}",
+          "mode": "name"
+        },
+        "messageType": "text",
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "9629b92a-a9f3-5d72-8b3d-5f6622c689a6",
+      "name": "Post Recall Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        800,
+        -110
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "pack-cred-slack-oauth",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "8e418660-f3ba-54a4-8944-42ef0fbed958",
+      "name": "No new recalls — done",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        800,
+        110
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule — Daily 09:00 KST": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Apify — US Recall Monitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify — US Recall Monitor": {
+      "main": [
+        [
+          {
+            "node": "Format Recall Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Recall Alert": {
+      "main": [
+        [
+          {
+            "node": "Any new recalls?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any new recalls?": {
+      "main": [
+        [
+          {
+            "node": "Post Recall Alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No new recalls — done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}

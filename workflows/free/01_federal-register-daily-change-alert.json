@@ -1,0 +1,278 @@
+{
+  "name": "Federal Register — Daily Rule Change Alert (Free Starter)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Federal Register — Daily Rule Change Alert (Free Starter)\n\nWHO IT'S FOR\ncompliance, regulatory-affairs and legal teams that want a 5-minute daily Federal Register digest in Slack.\n\nWHAT IT DOES\nDaily significant Federal Register rule/proposed-rule digest via the live federal-register-change-monitor Apify actor.\n\nSETUP\n1. Import this JSON into n8n (Workflows -> Import from File).\n2. Attach credentials on the red-warning nodes: Apify API Token (Query Auth), Slack account.\n   Query Auth credential: Name=token, Value=your Apify API token.\n3. Open the Config node and replace placeholders: slackChannel, lookbackHours, maxItemsToShow.\n4. Activate the workflow, then run Execute workflow once to test.\n\nREQUIREMENTS\nn8n 1.x (core n8n-nodes-base nodes only). Live endpoint: Apify actor ecru_jaguar/federal-register-change-monitor — POST https://api.apify.com/v2/acts/ecru_jaguar~federal-register-change-monitor/run-sync-get-dataset-items ($0.003/run + $0.0015/document).\n\nLIMITATIONS\nSignificant RULE/PRORULE documents only; 168h lookback; Slack only. Informational only — verify on federalregister.gov before acting.\nNot affiliated with n8n, Apify, the U.S. Government, FDA, CPSC, NHTSA, arXiv, NCBI, Pipedream or Workday.",
+        "height": 400,
+        "width": 820
+      },
+      "id": "a1e90507-664e-5dca-aab1-4be030b7bbe9",
+      "name": "Overview — Setup, Requirements & Limitations",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "EDIT ME - open the Config node\nFields: slackChannel, lookbackHours, maxItemsToShow\nPlaceholder values are examples (channels, emails, watchlists). Replace them with yours.",
+        "height": 150,
+        "width": 360
+      },
+      "id": "5880e6c4-eaf6-5494-9489-b7e8b12c800e",
+      "name": "Edit Config Here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        },
+        "options": {
+          "timezone": "Asia/Seoul"
+        }
+      },
+      "id": "999692db-05ff-5643-a157-60d1afedec87",
+      "name": "Schedule — Daily 08:00 KST",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -360,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5b133749-0558-58d0-8395-b23079f5df24",
+              "name": "slackChannel",
+              "value": "#regulatory-alerts",
+              "type": "string"
+            },
+            {
+              "id": "4cb037f4-72ac-5245-b1cd-0cc77e13d479",
+              "name": "lookbackHours",
+              "value": 168,
+              "type": "number"
+            },
+            {
+              "id": "f5c8f41a-fbc7-5a53-ba1b-3fc33f54683d",
+              "name": "maxItemsToShow",
+              "value": 10,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6e0e764e-e93b-5322-9369-d0ba59fff731",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -140,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/ecru_jaguar~federal-register-change-monitor/run-sync-get-dataset-items",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ agencies: [], documentTypes: ['RULE','PRORULE'], significantOnly: true, lookbackHours: $json.lookbackHours, maxItems: 200, trackChanges: true }) }}"
+      },
+      "id": "3188c925-b0e0-514c-80b1-a3803930d95b",
+      "name": "Apify — Federal Register Change Monitor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        100,
+        0
+      ],
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "pack-cred-apify-query-auth",
+          "name": "Apify API Token (Query Auth)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "alwaysOutputData": true,
+      "notes": "Live endpoint: POST https://api.apify.com/v2/acts/ecru_jaguar~federal-register-change-monitor/run-sync-get-dataset-items. Pricing: $0.003/run + $0.0015/document. Query Auth credential: name=token, value=Apify API token.",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.all().map(i => i.json);\nconst flat = [];\nfor (const r of raw) {\n  if (Array.isArray(r)) flat.push(...r);\n  else if (r && Array.isArray(r.items)) flat.push(...r.items);\n  else if (r) flat.push(r);\n}\n\nconst err = flat.find(x => x && x.error && !x.document_number);\nif (err) return [{ json: { count: 0, error: String(err.error.message || err.error), text: '' } }];\nconst config = $('Config').first().json;\nconst docs = flat.filter(x => x && x.document_number);\nconst limit = Number(config.maxItemsToShow || 10);\nconst rows = docs.slice(0, limit).map(d => {\n  const flags = [];\n  if (d.significant) flags.push('SIGNIFICANT');\n  if (d.delay_signal) flags.push('DELAY');\n  if (d.is_correction) flags.push('CORRECTION');\n  const eff = d.effective_on ? ('effective ' + d.effective_on) : 'no effective date';\n  const cmt = d.comments_close_on ? (' · comments close ' + d.comments_close_on) : '';\n  const ag = Array.isArray(d.agencies) ? d.agencies.slice(0, 2).join(', ') : '';\n  return '• *' + d.title + '* (' + (d.type || 'Notice') + ' · ' + d.document_number + ')\\n  ' + ag + ' · ' + eff + cmt + (flags.length ? ' · [' + flags.join(', ') + ']' : '') + '\\n  ' + (d.html_url || '');\n});\nconst text = '*Federal Register — daily change digest*\\n' + docs.length + ' new or changed document(s) in the last ' + config.lookbackHours + 'h.\\n\\n' + (rows.join('\\n\\n') || 'No significant changes found.');\nreturn [{ json: { count: docs.length, text, error: null } }];\n"
+      },
+      "id": "3a53ce8a-ab2b-5c1c-9365-0ad3623ce6d0",
+      "name": "Format Change Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        340,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0e1df0b0-fc76-5acf-bac7-610fc227827e",
+              "leftValue": "={{ $json.count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ed27ffe3-46cf-54cc-86d0-39a7879c2e1a",
+      "name": "Any new or changed documents?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.slackChannel }}",
+          "mode": "name"
+        },
+        "messageType": "text",
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "4d689cc0-6e65-5473-83bc-02c7af416622",
+      "name": "Post Digest to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        800,
+        -110
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "pack-cred-slack-oauth",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "9620c28f-03c2-59af-add4-91ec11148e62",
+      "name": "No changes — done",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        800,
+        110
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule — Daily 08:00 KST": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Apify — Federal Register Change Monitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify — Federal Register Change Monitor": {
+      "main": [
+        [
+          {
+            "node": "Format Change Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Change Digest": {
+      "main": [
+        [
+          {
+            "node": "Any new or changed documents?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any new or changed documents?": {
+      "main": [
+        [
+          {
+            "node": "Post Digest to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No changes — done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}
