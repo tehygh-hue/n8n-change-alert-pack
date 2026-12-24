@@ -1,7 +1,7 @@
 # QUICKSTART — Free Starter Pack (2 n8n workflows)
 
 Two working n8n workflows that put U.S. regulatory and recall changes on your Slack.
-Free starter pack — full 12-workflow Pro Pack: https://tehygh2.gumroad.com/l/n8n-compliance-change-alert-pack
+Free starter pack — full 12-workflow Pro Pack ($19): waitlist https://github.com/tehygh-hue/b2b-api-mcp-hub/issues/1 (checkout opening soon)
 
 ## What's in this ZIP
 
@@ -42,9 +42,9 @@ Free starter pack — full 12-workflow Pro Pack: https://tehygh2.gumroad.com/l/n
 
 The full **Compliance & Change-Alert Automation Pack** adds 10 more production workflows (delay & correction radar, comment-deadline countdown, RIN watchlist briefing, SKU batch recall screening, watched brands, weekly compliance digest, Hacker News monitor, Mastodon monitor, arXiv + PubMed AI summary digest, Pipedream export audit webhook), plus the full README, manifest and validation reports:
 
-**https://tehygh2.gumroad.com/l/n8n-compliance-change-alert-pack**
+**Waitlist (checkout opening soon): https://github.com/tehygh-hue/b2b-api-mcp-hub/issues/1**
 
-Agency License (unlimited client projects): https://tehygh2.gumroad.com/l/n8n-compliance-change-alert-pack-agency
+Agency License (unlimited client projects, $49): same waitlist — https://github.com/tehygh-hue/b2b-api-mcp-hub/issues/1
 
 ---
 

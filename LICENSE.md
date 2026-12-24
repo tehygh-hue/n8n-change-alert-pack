@@ -8,12 +8,12 @@ Free to use, modify and deploy for your own business or personal use. You may no
 
 ## Pro Pack ($19 Single Pack) and Agency License ($49)
 
-The 10 Pro workflows (`workflows/pro/`) and the full pack are sold through Gumroad:
+The 10 Pro workflows (`workflows/pro/`) and the full pack are sold separately once checkout opens (waitlist: https://github.com/tehygh-hue/b2b-api-mcp-hub/issues/1):
 
 - **Single Pack — $19**: use inside one business on unlimited internal n8n instances. No resale or redistribution of the workflow files.
 - **Agency License — $49**: use inside unlimited client projects of one agency/consultant; no resale as a standalone template pack. See `LICENSE-AGENCY.txt` in the Agency ZIP.
 
-https://tehygh2.gumroad.com/l/n8n-compliance-change-alert-pack · https://tehygh2.gumroad.com/l/n8n-compliance-change-alert-pack-agency
+Waitlist: https://github.com/tehygh-hue/b2b-api-mcp-hub/issues/1
 
 ## Data & disclaimer
 

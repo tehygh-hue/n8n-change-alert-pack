@@ -3,10 +3,11 @@
 **Free starter pack (2 workflows) + Pro Pack (10 more workflows)** that turn official U.S. regulatory, recall, research and tech-signal data into scheduled Slack / email / webhook alerts — wired to live, maintained Apify Actors and REST APIs (no scraper to babysit, no API keys for the government data sources).
 
 - 🆓 **Free Starter Pack** — 2 workflows in [`workflows/free/`](workflows/free/) (this repository, free to use)
-- ⚡ **Pro Pack — $19** (all 12 workflows, README, manifest, validation reports) → **https://tehygh2.gumroad.com/l/n8n-compliance-change-alert-pack**
-- 🏢 **Agency License — $49** (unlimited client projects) → **https://tehygh2.gumroad.com/l/n8n-compliance-change-alert-pack-agency**
+- ⚡ **Pro Pack — $19** (all 12 workflows, README, manifest, validation reports) — **waitlist: https://github.com/tehygh-hue/b2b-api-mcp-hub/issues/1** (checkout opening soon)
+- 🏢 **Agency License — $49** (unlimited client projects) — **waitlist: https://github.com/tehygh-hue/b2b-api-mcp-hub/issues/1**
+- 🗂 **Full catalog:** https://tehygh-hue.github.io/b2b-api-mcp-hub/
 
-[![Compliance & Change-Alert — 12 Production n8n Workflows](covers/cover-pro.png)](https://tehygh2.gumroad.com/l/n8n-compliance-change-alert-pack)
+![Compliance & Change-Alert — 12 Production n8n Workflows](covers/cover-pro.png)
 
 > Independent product. Not affiliated with n8n, Apify, the U.S. Government, FDA, CPSC, NHTSA, arXiv or NCBI. Informational only — not legal advice.
 
@@ -44,9 +45,9 @@ The Pro Pack adds 10 more import-ready workflows (all wired to live endpoints) p
 | P9 | arXiv + PubMed AI Summary Digest | Daily 07:00 | Research Paper actor → Slack + HTML email (optional AI summary node, off by default) |
 | P10 | Pipedream Export ZIP → Risk Audit Webhook | Webhook `POST /webhook/pipedream-export-audit` | Workflow Refugee Audit API `POST /v1/audit` → JSON response + Slack/email on high risk |
 
-**Buy the Pro Pack ($19)** → https://tehygh2.gumroad.com/l/n8n-compliance-change-alert-pack — 12 workflow JSON files (2 free + 10 pro), README, manifest, validation & smoke reports, free v1.x fixes.
+**Pro Pack ($19) — waitlist:** https://github.com/tehygh-hue/b2b-api-mcp-hub/issues/1 — 12 workflow JSON files (2 free + 10 pro), README, manifest, validation & smoke reports, free v1.x fixes. Checkout is opening soon; comment on the waitlist issue to be notified.
 
-**Agency License ($49)** → https://tehygh2.gumroad.com/l/n8n-compliance-change-alert-pack-agency — all 12 workflows licensed for unlimited client projects.
+**Agency License ($49) — waitlist:** https://github.com/tehygh-hue/b2b-api-mcp-hub/issues/1 — all 12 workflows licensed for unlimited client projects.
 
 ## Validation
 
@@ -55,20 +56,20 @@ The Pro Pack adds 10 more import-ready workflows (all wired to live endpoints) p
 
 *Not verified:* the workflows were not imported into a running n8n instance during build (schema + JS runtime checks only); live Apify actor runs were not re-executed from inside n8n; Slack/SMTP deliveries were not sent. Import one free workflow first and run **Execute workflow** before activating the rest.
 
-## Live on Gumroad
+## Pricing & availability
 
-| Product | Price | Link |
+| Tier | Price | Where |
 | --- | --- | --- |
-| Free Starter Pack — 2 workflows | $0+ | https://tehygh2.gumroad.com/l/n8n-compliance-alert-starter-free |
-| Compliance & Change-Alert Automation Pack — 12 workflows | $19 | https://tehygh2.gumroad.com/l/n8n-compliance-change-alert-pack |
-| Agency License — unlimited client projects | $49 | https://tehygh2.gumroad.com/l/n8n-compliance-change-alert-pack-agency |
+| Free Starter Pack — 2 workflows | $0 | This repository ([`workflows/free/`](workflows/free/)) |
+| Pro Pack — 12 workflows | $19 | Waitlist (checkout opening soon): https://github.com/tehygh-hue/b2b-api-mcp-hub/issues/1 |
+| Agency License — unlimited client projects | $49 | Waitlist (checkout opening soon): https://github.com/tehygh-hue/b2b-api-mcp-hub/issues/1 |
 
-Screenshots of the live product pages are in [`screenshots/`](screenshots/).
+Catalog: https://tehygh-hue.github.io/b2b-api-mcp-hub/
 
 ## License
 
 - The 2 Free Starter workflows in this repository are free to use, modify and deploy for your own business or personal use; no resale or redistribution as a standalone template pack. See [LICENSE.md](LICENSE.md).
-- The 10 Pro workflows are sold through Gumroad under the Single Pack ($19) or Agency License ($49) terms.
+- The 10 Pro workflows are sold separately (Single Pack $19 or Agency License $49) once checkout opens — join the waitlist: https://github.com/tehygh-hue/b2b-api-mcp-hub/issues/1.
 
 ## Disclaimer
 
